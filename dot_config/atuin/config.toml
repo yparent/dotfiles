@@ -1,0 +1,15 @@
+# ~/.config/atuin/config.toml
+search_mode = "fuzzy"
+filter_mode = "global"
+filter_mode_shell_up_key_binding = "session"
+style = "compact"
+inline_height = 20
+sync_frequency = "10m"
+# Ne jamais enregistrer les commandes contenant un secret
+history_filter = [
+  "^ ",
+  "(?i)token",
+  "(?i)secret",
+  "(?i)password",
+  "AWS_ACCESS_KEY",
+]

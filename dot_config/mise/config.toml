@@ -1,0 +1,4 @@
+# ~/.config/mise/config.toml — versions globales
+[tools]
+node = "lts"
+python = "3.12"

@@ -1,0 +1,44 @@
+# ~/.config/starship.toml
+add_newline = true
+command_timeout = 1000
+
+format = """
+$directory$git_branch$git_status$kubernetes$docker_context$terraform$cmd_duration
+$character"""
+
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+style = "bold cyan"
+
+[git_branch]
+symbol = " "
+style = "bold purple"
+
+[git_status]
+style = "yellow"
+
+[kubernetes]
+disabled = false
+format = '[☸ $context( \($namespace\))](bold blue) '
+detect_files = ["Chart.yaml", "kustomization.yaml", "skaffold.yaml"]
+detect_folders = ["k8s", "manifests", "helm"]
+[kubernetes.context_aliases]
+# Raccourcis tes noms de contextes ici, ex :
+# "arn:aws:eks:eu-west-3:.*:cluster/(?P<name>[\\w-]+)" = "$name"
+
+[docker_context]
+disabled = false
+format = '[🐳 $context](blue) '
+only_with_files = true
+
+[terraform]
+format = '[💠 $workspace](bold 105) '
+
+[cmd_duration]
+min_time = 2000
+format = '[⏱ $duration](yellow) '
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"

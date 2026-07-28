@@ -1,0 +1,83 @@
+# ~/.zshrc — géré par chezmoi (chezmoi edit ~/.zshrc)
+
+# ── Homebrew ──────────────────────────────────────────────
+[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
+[ -x /home/linuxbrew/.linuxbrew/bin/brew ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+
+# ── Options zsh ───────────────────────────────────────────
+HISTFILE=~/.zsh_history
+HISTSIZE=100000
+SAVEHIST=100000
+setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
+setopt AUTO_CD INTERACTIVE_COMMENTS
+bindkey -e
+
+# Complétion
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+
+# ── Inits outils (actifs seulement si installés) ──────────
+command -v starship >/dev/null && eval "$(starship init zsh)"
+command -v zoxide   >/dev/null && eval "$(zoxide init zsh)"
+command -v atuin    >/dev/null && eval "$(atuin init zsh --disable-up-arrow)"
+command -v direnv   >/dev/null && eval "$(direnv hook zsh)"
+command -v mise     >/dev/null && eval "$(mise activate zsh)"
+command -v fzf      >/dev/null && source <(fzf --zsh)
+
+# ── Remplaçants modernes ──────────────────────────────────
+command -v bat >/dev/null && alias cat='bat --paging=never'
+command -v eza >/dev/null && {
+  alias ls='eza --icons'
+  alias ll='eza -la --git --icons'
+  alias lt='eza --tree --level=2 --icons'
+}
+
+# ── Docker ────────────────────────────────────────────────
+alias d='docker'
+alias dc='docker compose'
+alias lzd='lazydocker'
+# Le grand ménage (conteneurs stoppés, images dangling, réseaux orphelins)
+alias dprune='docker system prune -f'
+# Taille réelle de ce que Docker occupe
+alias ddf='docker system df'
+
+# ── Kubernetes ────────────────────────────────────────────
+alias k='kubectl'
+alias kx='kubectx'
+alias kn='kubens'
+alias kgp='kubectl get pods'
+alias kgpa='kubectl get pods -A'
+alias kdesc='kubectl describe'
+alias klf='kubectl logs -f'
+# Le pod qui redémarre en boucle, trié par nombre de restarts
+alias krestarts="kubectl get pods -A --sort-by='.status.containerStatuses[0].restartCount'"
+
+# ── Fonctions ─────────────────────────────────────────────
+# Shell éphémère dans une image ("dsh alpine")
+dsh() { docker run -it --rm "${1:-alpine}" sh; }
+# Extraire un champ d'un secret K8s ("ksec monsecret password")
+ksec() { kubectl get secret "$1" -o jsonpath="{.data.$2}" | base64 -d; echo; }
+# mkdir + cd
+mkcd() { mkdir -p "$1" && cd "$1"; }
+
+# ── Divers ────────────────────────────────────────────────
+export EDITOR=vim
+export LANG=fr_FR.UTF-8
+alias reload='source ~/.zshrc'
+
+# ── Bonus quotidien ───────────────────────────────────────
+# Shell direct dans un pod choisi via fzf ("kexec")
+kexec() {
+  local pod
+  pod=$(kubectl get pods --no-headers -o custom-columns=":metadata.name" | fzf) || return
+  kubectl exec -it "$pod" -- sh -c 'command -v bash >/dev/null && exec bash || exec sh'
+}
+# Logs de plusieurs pods d'un coup ("slog mon-appli")
+command -v stern >/dev/null && alias slog='stern'
+# Stats live des conteneurs, lisible
+alias dstats='docker stats --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}"'
+# Qui écoute sur quel port
+alias ports='lsof -iTCP -sTCP:LISTEN -n -P 2>/dev/null || ss -tlnp'
+# Mon IP publique
+alias myip='curl -s ifconfig.me && echo'
